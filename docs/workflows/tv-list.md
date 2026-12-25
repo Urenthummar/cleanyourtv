@@ -3,12 +3,23 @@
 **When to use this:** you tested a TV's debloat list for a few days and want to share it, or you have a second unit or a fix for a list that exists.
 
 1. Check `examples/README.md` first. The same product code and firmware as an existing folder is usually a
-   second unit or a re-badge: add your notes to that folder instead of a new one.
+   second unit or a re-badge: add your notes to that folder instead of a new one. Where the model name does
+   not settle it, compare the package sets rather than the names: save your TV's once
+   (`tools/venv/bin/python -I tools/tv.py 'pm list packages' > work/packages.txt`, which `.gitignore` keeps
+   out of a clone) and run `tools/venv/bin/python -I tools/match.py work/packages.txt`. It prints, for every
+   package, how many lists in `examples/` disable it, how many keep it commented out and the note they most
+   often give it, so the folder whose list already carries most of your set is the one to start from, and the
+   packages no list names are the ones only your own run can decide on.
 2. Create `examples/<brand>-<model>/debloat.txt`, lower-case with hyphens. Copy the format of
    `examples/xiaomi-mi-tv-4a/debloat.txt`:
    - The first line is a comment with the exact model, Android version and firmware build
      (`tools/tv.py --probe` prints them).
    - Then the Apply and Undo lines, the stock launcher and Live TV package if they differ, and what was kept and why.
+     Where the header says how to open ADB (`Developer options`, `Network debugging`, `adb tcpip 5555`),
+     say how to close it again as well: switch that same toggle off when you are done, and
+     `tools/adb-closed.py <tv ip>` is what reports the port closed. `docs/DOS-AND-DONTS.md`'s "No leaving
+     ADB open" is the rule, and on some firmware the port stays listening across reboots until the toggle
+     goes off (`tcl-55q9k`'s header says so for its own set).
      `tests/test_list_gives_commands.py` refuses a header that names none of the five scripts and no
      README: a folder whose firmware needs a batch of its own gives the commands in its `README.md`
      instead, which counts.
@@ -22,6 +33,11 @@
      alone.
 3. List only packages you actually disabled and lived with for a few days. Note anything you re-enabled.
    Mark untested entries as comments.
+   - Restart the TV once with the list applied and write in the header what held: the packages still disabled,
+     Home still working (on the launcher you installed, if you installed one) and Wi-Fi back on its own. It is
+     the check `CONTRIBUTING.md` asks for, and most headers carry it
+     (`examples/amazon-fire-tv-stick-4k-max-2021/debloat.txt`: "Rebooted twice after applying: everything below
+     stayed disabled"); a list PR without it is asked for the reboot before it is merged.
    - A package the next owner may want goes in commented out, not on an active line. The person's own streaming
      apps, the firmware updater and the phone-remote service (`com.google.android.tv.remote.service`) are choices
      each owner makes for themselves, so a set that found one of them unused keeps the line in the list under a
@@ -60,20 +76,20 @@
    has room for `Google TV launcher on Android TV 11`, the short one for `Google TV 11`.
    `tests/test_examples.py` checks the file.
 5. Change nothing outside the folder. The tables in `examples/README.md` and `README.nl.md`, the brand grid in
-   `README.md`, `README.nl.md`, `README.de.md`, `README.uk.md` and `README.tr.md`, and the counts (the
-   `TV models` number in the card's alt text) are generated from every `tv.json` by `tools/gen_tables.py`,
-   which a maintainer runs after merging; CI compares them only on `main`.
+   `README.md`, `README.nl.md`, `README.de.md`, `README.uk.md`, `README.tr.md` and `README.hu.md`, and the
+   counts (the `TV models` number in the card's alt text) are generated from every `tv.json` by
+   `tools/gen_tables.py`, which a maintainer runs after merging; CI compares them only on `main`.
    One copy of those counts is outside the generated blocks: the story sentence that shows the card on the same
-   five front pages ("The lists now cover 387 TV models from 103 brands") is prose, so a regeneration moves the
+   six front pages ("The lists now cover 387 TV models from 103 brands") is prose, so a regeneration moves the
    picture and leaves the sentence where it was - the round that took the tree to 387 models shipped 380 in the
    story two screens below the card. `tests/test_press_counts.py` reads the pair out of the sentence and holds it
    to the alt text beside it (`README.de.md states (TV models, brands) (380, 101) in its story sentence and its
-   card states (387, 103)`), so they move in the same commit. The sentence is not only on those five pages:
-   `README.pt-BR.md`, `README.he.md`, `README.uz.md`, `README.fr.md` and `README.es.md` carry the story
-   paragraph without the card, so `tools/gen_tables.py` writes nothing there and the same check holds their
-   pair to `README.md`'s alt text in the same words a card page's pair is held to - a regeneration that bumps
-   the five pages above and stops leaves those five red. A translation that copies the story paragraph joins
-   them the day it lands.
+   card states (387, 103)`), so they move in the same commit. The sentence is not only on the pages that show
+   the card: `README.pt-BR.md`, `README.he.md`, `README.uz.md`, `README.fr.md`, `README.es.md` and
+   `README.el.md` carry the story paragraph without it, so `tools/gen_tables.py` writes nothing there and the
+   same check holds their pair to `README.md`'s alt text in the same words a card page's pair is held to - a
+   regeneration that bumps the pages above and stops leaves those pages red. A translation that copies the
+   story paragraph joins them the day it lands.
    The brand grid itself is hand-kept on one page:
    `README.he.md` carries neither the card nor the `tv-brands` markers, so `tools/gen_tables.py` cannot write
    it and `tests/test_readme_he_brand_block.py` reads its grid, its two-list line, its single-list names and
